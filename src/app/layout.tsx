@@ -1,20 +1,7 @@
 import type { Metadata } from 'next';
-import { Golos_Text, JetBrains_Mono } from 'next/font/google';
+import '@fontsource-variable/golos-text';
+import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
-
-const golosText = Golos_Text({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin', 'cyrillic'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: {
@@ -42,12 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="ru"
-      data-theme="dark"
-      suppressHydrationWarning
-      className={`${golosText.variable} ${jetbrainsMono.variable}`}
-    >
+    <html lang="ru" data-theme="dark" suppressHydrationWarning>
       <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
         {children}

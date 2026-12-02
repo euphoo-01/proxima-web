@@ -101,3 +101,16 @@ export function rawToHex(value: Buffer | Uint8Array | string | null | undefined)
 export function hexToRaw(hex: string): Buffer {
   return Buffer.from(hex.trim(), 'hex');
 }
+
+// закрываем пул в cli-скриптах и тестах, чтобы node не висел на живом коннекте poolMin
+export async function closeOraclePool(): Promise<void> {
+  const poolPromise = globalForOracle.__proximaOraclePoolPromise;
+  if (!poolPromise) return;
+  globalForOracle.__proximaOraclePoolPromise = undefined;
+  try {
+    const pool = await poolPromise;
+    await pool.close(2);
+  } catch {
+    // пул мог не успеть подняться или уже закрыт
+  }
+}
