@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* строгая угловатая система токенов: VandsLab + Lugano Living Lab (oklch, >= 4.5:1) */
+:root,
+[data-theme="dark"] {
+  --bg: oklch(0.145 0.006 270);
+  --surface: oklch(0.18 0.008 270);
+  --surface-elevated: oklch(0.22 0.009 270);
+  --border: oklch(0.3 0.012 270);
+  --border-strong: oklch(0.45 0.015 270);
+  --ink: oklch(0.96 0.004 270);
+  --ink-muted: oklch(0.75 0.01 270);
+  --accent: oklch(0.91 0.19 116);
+  --accent-ink: oklch(0.145 0.006 270);
+  --accent-surface: oklch(0.25 0.04 116);
+  --gain: oklch(0.76 0.16 150);
+  --loss: oklch(0.68 0.19 25);
+  --warn: oklch(0.83 0.15 80);
+  --grid-glow: oklch(0.91 0.19 116 / 0.1);
+}
+
+[data-theme="light"] {
+  --bg: oklch(0.938 0.005 270);
+  --surface: oklch(0.97 0.004 270);
+  --surface-elevated: oklch(1 0 0);
+  --border: oklch(0.81 0.01 270);
+  --border-strong: oklch(0.55 0.015 270);
+  --ink: oklch(0.15 0.008 270);
+  --ink-muted: oklch(0.42 0.015 270);
+  --accent: oklch(0.15 0.008 270);
+  --accent-ink: oklch(0.98 0.004 270);
+  --accent-surface: oklch(0.91 0.19 116);
+  --gain: oklch(0.46 0.14 150);
+  --loss: oklch(0.51 0.19 25);
+  --warn: oklch(0.54 0.14 75);
+  --grid-glow: oklch(0.15 0.008 270 / 0.04);
+}
+
+* {
+  border-radius: 0px;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* строгая 1px сетка только для фоновой геометрии в hero */
+.hero-field {
+  background-image: radial-gradient(circle at 75% 35%, var(--grid-glow) 0%, transparent 55%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

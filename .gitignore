@@ -1,0 +1,23 @@
+# Node & Next.js
+node_modules/
+.next/
+out/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+
+# Env & secrets (never commit!)
+.env
+.env.*
+!.env.example
+!.env.oracle.example
+!.env.alpaca.example
+
+# Logs, OS & Python cache
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+__pycache__/
+*.pyc
+artifacts/
