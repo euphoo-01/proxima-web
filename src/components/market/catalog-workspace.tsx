@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useTransition } from 'react';
 import {
   ensureInstrumentFromApiAction,
@@ -357,7 +358,14 @@ export function CatalogWorkspace({ initialPage }: CatalogWorkspaceProps) {
               <tbody className="divide-y divide-[var(--border)]">
                 {page.items.map((inst) => (
                   <tr key={inst.instrumentId} className="hover:bg-[var(--surface-elevated)]">
-                    <td className="font-mono-tabular px-4 py-3 font-semibold">{inst.ticker}</td>
+                    <td className="font-mono-tabular px-4 py-3 font-semibold">
+                      <Link
+                        href={`/instruments/${inst.instrumentId}`}
+                        className="underline decoration-[var(--border)] underline-offset-4 hover:decoration-[var(--accent)]"
+                      >
+                        {inst.ticker}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3">{inst.name}</td>
                     <td className="px-4 py-3">
                       <StatusBadge tone={categoryTone(inst.instrumentType)}>

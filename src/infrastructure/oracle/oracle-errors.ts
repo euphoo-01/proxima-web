@@ -284,10 +284,24 @@ export function mapOracleError(error: unknown): DomainError {
   }
 
   if (num === 20601) {
+    if (message.includes('Resource unavailable')) {
+      return new NotFoundError('Запрошенный ресурс недоступен или перенесён в архив.');
+    }
     return new ConflictError(
       'Этот файл уже загружался или импортирован в выбранный портфель.',
       'CSV_FILE_ALREADY_EXISTS'
     );
+  }
+
+  if (num === 20602) {
+    const clean = extractCleanOracleLine(message);
+    if (clean.includes('Risk-free rate and currency must be supplied together')) {
+      return new ValidationError('Безрисковую ставку и её валюту нужно указывать вместе.');
+    }
+    if (clean.includes('Invalid risk-free rate or currency') || clean.includes('Unknown risk-free currency')) {
+      return new ValidationError('Укажите безрисковую ставку > -100% и допустимую 3-буквенную валюту.');
+    }
+    return new ValidationError(clean || 'Некорректные параметры настроек или цели.');
   }
 
   if (num === 20600) {
