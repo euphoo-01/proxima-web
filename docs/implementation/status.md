@@ -8,9 +8,9 @@
 | ID | Задача | Статус | Что сделано / что осталось |
 |---|---|---|---|
 | T00 | Инициализация репозитория и правил | Выполнено | Создан `proxima-web`, перенесена проверенная Oracle БД (22 таблицы, 11 PL/SQL-пакетов), зафиксированы `AGENTS.md` и бэклог `T01–T12`. |
-| T01 | Каркас Next.js, слои, Oracle Thin Mode, дизайн-система и Auth | Выполнено | Собраны слои `domain` → `infrastructure` → `application` → `composition`, `OracleAuthRepository` / `OracleCatalogRepository`, подписанная `httpOnly`-сессия, угловатый UI (`0px`, VandsLab + Lugano Living Lab, dark/light, локальные шрифты `Golos Text Variable` и `JetBrains Mono Variable`), `/`, `/login`, `/register`, `/dashboard`, `/admin`. Все проверки пройдены, включая живой тест Oracle. |
-| T02 | Портфели, активы, деньги, FX и сделки (FIFO) | В очереди | PL/SQL-пакеты перенесены, требуется реализация веб-слоёв и экранов. |
-| T03 | CSV-импорт, дубликаты и CSV-экспорт | Ожидает | PL/SQL `pkg_csv` и `pkg_duplicates` перенесены, требуется веб-интерфейс. |
+| T01 | Каркас Next.js, слои, Oracle Thin Mode, дизайн-система и Auth | Выполнено | Собраны слои `domain` → `infrastructure` → `application` → `composition`, `OracleAuthRepository` / `OracleCatalogRepository`, подписанная `httpOnly`-сессия, угловатый UI (`0px`, VandsLab + Lugano Living Lab, dark/light, интерактивное поле точек на `/`), `/`, `/login`, `/register`, `/dashboard`, `/admin`. |
+| T02 | Портфели, активы, деньги, FX и сделки (FIFO) | Выполнено | Реализованы интерфейсы и Oracle-реализации (`IPortfolioRepository`, `ICashRepository`, `ITradeRepository`), маппинг ошибок шагов истории `ORA-20108`/`20109`, переключатель портфеля, `/portfolios`, `/cash` (пополнение/вывод, FX, оценка `snapshot_as_of` с `issues`), `/trades` (FIFO, правка/удаление истории) и обновлённый `/dashboard`. Живой тест `pnpm test:oracle:t02` пройден. |
+| T03 | CSV-импорт, дубликаты и CSV-экспорт | В очереди | PL/SQL `pkg_csv` и `pkg_duplicates` перенесены, переходим к реализации веб-интерфейса. |
 | T04 | Риск портфеля, VWAP и Дашборд | Ожидает | Требуется доработка `pkg_analytics` (риск портфеля, Шарп, MDD, VWAP) и Дашборд. |
 | T05 | Налоги РБ с контролем неполноты | Ожидает | Требуются новый PL/SQL-пакет `pkg_tax` и экран налогов. |
 | T06 | Финансовые цели и сценарный прогноз | Ожидает | Требуются аудит `pkg_workspace` и UI целей. |
@@ -21,11 +21,10 @@
 | T11 | Docker-деплой и финальный аудит UI | Ожидает | Требуются production Compose + Caddy и аудит всех экранов. |
 | T12 | Пояснительная записка (`.docx`) | Ожидает | Финальная записка со скриншотами, замерами и листингами. |
 
-## Проверенные команды (`T01`)
+## Проверенные команды (`T02`)
 
 - `pnpm typecheck` (`tsc --noEmit`) — успешно, 0 ошибок.
 - `pnpm lint` (`next lint`) — успешно, 0 предупреждений и ошибок.
-- `pnpm test` (`vitest run`) — успешно: 3 тестовых файла, 8/8 проверок (`auth-service.test.ts`, `session-cookie.test.ts`, `oracle-errors.test.ts`).
-- `pnpm build` (`next build`) — успешно (полностью офлайн): production standalone-сборка и 6 маршрутов (`/`, `/login`, `/register`, `/dashboard`, `/admin`, `/_not-found`).
-- `pnpm test:oracle` (`tsx src/__tests__/oracle-smoke.integration.ts`) — успешно: `PASS oracle-smoke: db=FREEPDB1, user=PROXIMA_APP, currencies=3, instruments=5`, прямой `SELECT` к `proxima_owner.users` отклонён.
-- Живой hot-reload сервер (`pnpm dev`, Turbopack): `/` (HTTP `200`, `ORACLE ONLINE · FREEPDB1`), `/login` (HTTP `200`), `/register` (HTTP `200`).
+- `pnpm test` (`vitest run`) — успешно: 6 тестовых файлов, 18/18 проверок (`auth-service`, `portfolio-service`, `cash-service`, `trade-service`, `session-cookie`, `oracle-errors`).
+- `pnpm test:oracle:t02` — успешно: `PASS oracle-t02: portfolio=..., fifo_pnl=191, fx=500 USD->450 EUR`, подтверждены FIFO, откат недопустимой правки истории с указанием шага, обмен валют, оценка `snapshot_as_of` и архивация.
+- Живой hot-reload сервер (`pnpm dev`, Turbopack): `/` → HTTP `200`, `/portfolios` → `307`, `/cash` → `307`, `/trades` → `307` (защита неавторизованного доступа).

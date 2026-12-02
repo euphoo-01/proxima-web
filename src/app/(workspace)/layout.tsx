@@ -3,43 +3,13 @@ import { redirect } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { logoutAction } from '@/app/(auth)/actions';
 import { getVerifiedSession } from '@/application/auth/current-session';
-import { formatRoleLabel, type UserRole } from '@/domain/auth/types';
+import { getActivePortfolioContext } from '@/application/workspace/active-portfolio';
+import { formatRoleLabel } from '@/domain/auth/types';
 import { ProximaMark } from '@/components/ui/proxima-mark';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-
-interface NavItem {
-  label: string;
-  href: string;
-  available: boolean;
-  sliceTag?: string;
-}
-
-function getNavigation(role: UserRole): NavItem[] {
-  if (role === 'Admin') {
-    return [
-      { label: 'Администрирование', href: '/admin', available: true },
-      { label: 'Пользователи и роли', href: '/admin#users', available: false, sliceTag: 'T08' },
-      { label: 'Журнал аудита', href: '/admin#audit', available: false, sliceTag: 'T08' },
-      { label: 'Архив и статистика', href: '/admin#archive', available: false, sliceTag: 'T08' },
-      { label: 'Котировки и курсы НБРБ', href: '/admin#market', available: false, sliceTag: 'T08' },
-      { label: 'Обучение ML-моделей', href: '/admin#ml', available: false, sliceTag: 'T07' },
-    ];
-  }
-
-  return [
-    { label: 'Обзор', href: '/dashboard', available: true },
-    { label: 'Портфели', href: '/dashboard#portfolios', available: false, sliceTag: 'T02' },
-    { label: 'Деньги и обмен валют', href: '/dashboard#cash', available: false, sliceTag: 'T02' },
-    { label: 'Сделки FIFO', href: '/dashboard#trades', available: false, sliceTag: 'T02' },
-    { label: 'Импорт / Экспорт CSV', href: '/dashboard#csv', available: false, sliceTag: 'T03' },
-    { label: 'Налоги РБ', href: '/dashboard#taxes', available: false, sliceTag: 'T05' },
-    { label: 'Финансовые цели', href: '/dashboard#goals', available: false, sliceTag: 'T06' },
-    { label: 'ML-аналитика', href: '/dashboard#ml', available: false, sliceTag: 'T07' },
-    { label: 'Отчёты PDF', href: '/dashboard#pdf', available: false, sliceTag: 'T09' },
-    { label: 'Настройки', href: '/dashboard#settings', available: false, sliceTag: 'T08' },
-  ];
-}
+import { PortfolioSwitcher } from '@/components/workspace/portfolio-switcher';
+import { WorkspaceNav } from '@/components/workspace/workspace-nav';
 
 export default async function WorkspaceLayout({
   children,
@@ -64,9 +34,12 @@ export default async function WorkspaceLayout({
     );
   }
 
-  const { identity } = sessionState.session;
-  const navItems = getNavigation(identity.role);
+  const { identity, token } = sessionState.session;
   const homeHref = identity.role === 'Admin' ? '/admin' : '/dashboard';
+  const portfolioContext =
+    identity.role === 'Admin'
+      ? { portfolios: [], activePortfolio: null }
+      : await getActivePortfolioContext(token);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]">
@@ -87,6 +60,15 @@ export default async function WorkspaceLayout({
               </span>
             </div>
           </Link>
+
+          {identity.role !== 'Admin' ? (
+            <div className="flex items-center border-r border-[var(--border)] px-4 py-2">
+              <PortfolioSwitcher
+                portfolios={portfolioContext.portfolios}
+                activePortfolioId={portfolioContext.activePortfolio?.portfolioId ?? null}
+              />
+            </div>
+          ) : null}
 
           <div className="ml-auto flex flex-wrap items-stretch">
             <div className="flex items-center gap-3 border-l border-[var(--border)] px-4 py-2">
@@ -118,32 +100,7 @@ export default async function WorkspaceLayout({
 
       <div className="grid flex-1 grid-cols-1 lg:grid-cols-12">
         <aside className="border-b border-[var(--border)] bg-[var(--surface)] lg:col-span-3 lg:border-r lg:border-b-0 xl:col-span-2">
-          <nav aria-label="Навигация рабочей области" className="divide-y divide-[var(--border)]">
-            {navItems.map((item) =>
-              item.available ? (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className="flex items-center justify-between bg-[var(--surface-elevated)] px-5 py-3.5 text-sm font-medium text-[var(--ink)]"
-                >
-                  <span>{item.label}</span>
-                  <span className="h-2 w-2 bg-[var(--accent)]" aria-hidden="true" />
-                </Link>
-              ) : (
-                <div
-                  key={item.label}
-                  className="flex items-center justify-between px-5 py-3 text-sm text-[var(--ink-muted)]"
-                >
-                  <span>{item.label}</span>
-                  {item.sliceTag ? (
-                    <span className="font-mono-tabular border border-[var(--border)] px-1.5 py-0.5 text-[10px]">
-                      {item.sliceTag}
-                    </span>
-                  ) : null}
-                </div>
-              )
-            )}
-          </nav>
+          <WorkspaceNav role={identity.role} />
         </aside>
 
         <main className="p-6 sm:p-8 lg:col-span-9 xl:col-span-10">{children}</main>
