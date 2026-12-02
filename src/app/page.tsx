@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { getVerifiedSession } from '@/application/auth/current-session';
-import { container } from '@/composition/container';
+import { PointCloudCanvas } from '@/components/landing/point-cloud-canvas';
 import { ProximaMark } from '@/components/ui/proxima-mark';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import { container } from '@/composition/container';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,7 @@ export default async function LandingPage() {
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       {/* ячейковая шапка в духе lugano living lab: жёсткие 1px границы без скруглений */}
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
+      <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-stretch justify-between">
           <div className="flex items-center border-r border-[var(--border)] pr-6">
             <ProximaMark size={56} />
@@ -91,24 +92,35 @@ export default async function LandingPage() {
       </header>
 
       <main className="mx-auto max-w-[1440px]">
-        {/* hero-блок: строгая швейцарская типографика + угловатые маркеры vandslab */}
-        <section className="hero-field grid min-h-[calc(100svh-57px)] grid-cols-1 border-b border-[var(--border)] lg:grid-cols-12">
-          <div className="flex flex-col justify-between border-b border-[var(--border)] p-6 sm:p-10 lg:col-span-8 lg:border-r lg:border-b-0 lg:p-14">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
-              <span className="font-mono-tabular text-xs tracking-wider text-[var(--ink-muted)] uppercase">
-                Система учёта и анализа финансовых активов
-              </span>
-              <span className="font-mono-tabular border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs">
-                {oraclePreview.ok
-                  ? `ORACLE ONLINE · ${oraclePreview.snapshot.server.databaseName}`
-                  : 'ORACLE · ЛОКАЛЬНЫЙ ЗАПУСК'}
-              </span>
-            </div>
+        {/* полноэкранный hero с живым полем точек и акцентами в духе lugano + vandslab */}
+        <section className="relative flex min-h-[calc(100svh-57px)] flex-col justify-between overflow-hidden border-b border-[var(--border)] p-6 sm:p-10 lg:p-14">
+          <PointCloudCanvas />
 
-            <div className="my-12">
+          {/* верхняя строка статуса */}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-5">
+            <span className="font-mono-tabular text-xs tracking-wider text-[var(--ink-muted)] uppercase">
+              Система учёта и анализа финансовых активов
+            </span>
+            <span className="font-mono-tabular border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs">
+              {oraclePreview.ok
+                ? `ORACLE ONLINE · ${oraclePreview.snapshot.server.databaseName}`
+                : 'ORACLE · ЛОКАЛЬНЫЙ ЗАПУСК'}
+            </span>
+          </div>
+
+          {/* центральная ось ориентиров как в lugano living lab */}
+          <div className="relative z-10 my-8 hidden items-center justify-between text-xs text-[var(--ink-muted)] md:flex">
+            <span className="font-mono-tabular">PL/SQL Ядро</span>
+            <span className="font-mono-tabular">FIFO · Риск · Налоги РБ</span>
+            <span className="font-mono-tabular">Oracle Machine Learning</span>
+          </div>
+
+          {/* нижний якорный блок: крупный заголовок, действия и скролл-маркер */}
+          <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
               <h1
                 className="font-semibold tracking-[-0.03em] text-balance"
-                style={{ fontSize: 'clamp(2.4rem, 5.5vw, 5rem)', lineHeight: 0.98 }}
+                style={{ fontSize: 'clamp(2.5rem, 6vw, 5.25rem)', lineHeight: 0.96 }}
               >
                 ПОРТФЕЛЬНЫЙ УЧЁТ
                 <span className="mx-3 inline-flex align-middle">
@@ -118,19 +130,20 @@ export default async function LandingPage() {
                 <span className="block text-[var(--accent)]">НА ЯДРЕ ORACLE</span>
               </h1>
 
-              <p className="mt-8 max-w-[62ch] text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
-                Акции, ETF и криптовалюты в USD, EUR и BYN. Все расчёты FIFO, валютные
-                курсы, оценка риска и обучение моделей Oracle Machine Learning выполняются
-                внутри PL/SQL-процедур без дублирования логики и с честной диагностикой
-                неполных данных.
+              <p className="mt-6 max-w-[58ch] bg-[var(--bg)]/80 text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg">
+                Акции, ETF и криптовалюты в USD, EUR и BYN. Расчёты FIFO, оценка риска и
+                модели Oracle Machine Learning выполняются в PL/SQL без подмены неполных
+                данных нулями.
               </p>
 
-              <div className="mt-9 flex flex-wrap items-center gap-4">
+              <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
                   href={isAuthenticated ? entryHref : '/register'}
                   className="inline-flex h-12 items-center gap-3 border border-[var(--accent)] bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-ink)] transition-opacity duration-150 hover:opacity-90"
                 >
-                  <span>{isAuthenticated ? 'Открыть рабочую среду' : 'Создать учётную запись'}</span>
+                  <span>
+                    {isAuthenticated ? 'Открыть рабочую среду' : 'Создать учётную запись'}
+                  </span>
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -142,32 +155,38 @@ export default async function LandingPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-5 text-xs text-[var(--ink-muted)]">
-              <span className="font-mono-tabular">
-                Доступ строго через EXECUTE на пакеты PROXIMA_OWNER
-              </span>
-              <span className="font-mono-tabular">PBKDF2-HMAC-SHA256 · 600 000</span>
-            </div>
+            <a
+              href="#telemetry"
+              className="font-mono-tabular inline-flex shrink-0 items-center gap-2 self-start border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-xs text-[var(--ink-muted)] transition-colors duration-150 hover:border-[var(--ink)] hover:text-[var(--ink)] lg:self-end"
+            >
+              <span>{'/// Подробнее и телеметрия'}</span>
+              <ArrowDown className="h-3.5 w-3.5" />
+            </a>
           </div>
+        </section>
 
-          {/* правая колонка: реальный срез бд без выдуманных цифр */}
-          <aside className="flex flex-col justify-between bg-[var(--surface)] lg:col-span-4">
-            <div className="border-b border-[var(--border)] p-6 sm:p-8">
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
-                <span className="text-xs font-semibold tracking-wider uppercase">
-                  Телеметрия Oracle
-                </span>
-                <span
-                  className={`font-mono-tabular text-xs ${
-                    oraclePreview.ok ? 'text-[var(--gain)]' : 'text-[var(--warn)]'
-                  }`}
-                >
-                  {oraclePreview.ok ? 'ПОДКЛЮЧЕНО' : 'ОФЛАЙН'}
-                </span>
-              </div>
+        {/* второй экран: живая телеметрия oracle + 3 архитектурных опоры */}
+        <section
+          id="telemetry"
+          className="grid grid-cols-1 border-b border-[var(--border)] lg:grid-cols-12"
+        >
+          <aside className="border-b border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10 lg:col-span-5 lg:border-r lg:border-b-0">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <span className="text-xs font-semibold tracking-wider uppercase">
+                Телеметрия Oracle
+              </span>
+              <span
+                className={`font-mono-tabular text-xs ${
+                  oraclePreview.ok ? 'text-[var(--gain)]' : 'text-[var(--warn)]'
+                }`}
+              >
+                {oraclePreview.ok ? 'ПОДКЛЮЧЕНО' : 'ОФЛАЙН'}
+              </span>
+            </div>
 
-              {oraclePreview.ok ? (
-                <dl className="mt-5 space-y-3 text-sm">
+            {oraclePreview.ok ? (
+              <div className="mt-6 space-y-6">
+                <dl className="space-y-3 text-sm">
                   <div className="flex items-baseline justify-between gap-3 border-b border-[var(--border)] pb-2">
                     <dt className="text-[var(--ink-muted)]">База данных</dt>
                     <dd className="font-mono-tabular font-medium">
@@ -193,45 +212,63 @@ export default async function LandingPage() {
                     </dd>
                   </div>
                 </dl>
-              ) : (
-                <p className="mt-5 text-sm leading-relaxed text-[var(--ink-muted)]">
-                  Живая телеметрия появится после запуска контейнера Oracle и задания
-                  <code className="font-mono-tabular mx-1 text-[var(--ink)]">ORACLE_PASSWORD</code>.
-                  Приложение не подставляет фиктивные данные.
-                </p>
-              )}
-            </div>
 
-            <div className="divide-y divide-[var(--border)]">
-              <div id="architecture" className="p-6 sm:p-8">
-                <h2 className="text-sm font-semibold tracking-wider uppercase">
-                  Тонкий клиент поверх PL/SQL
-                </h2>
-                <p className="mt-2 text-sm text-[var(--ink-muted)]">
-                  Веб-клиент общается с БД через node-oracledb Thin Mode и подписанную
-                  httpOnly-сессию без прямых SQL-запросов к таблицам.
-                </p>
+                <div className="border-t border-[var(--border)] pt-4">
+                  <div className="text-xs text-[var(--ink-muted)] uppercase">
+                    Активные тикеры в pkg_reference
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {oraclePreview.snapshot.instruments.map((inst) => (
+                      <span
+                        key={inst.instrumentId}
+                        className="font-mono-tabular border border-[var(--border)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs"
+                      >
+                        {inst.ticker} · {inst.currencyCode}
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div id="metrics" className="p-6 sm:p-8">
-                <h2 className="text-sm font-semibold tracking-wider uppercase">
-                  8 финансовых показателей
-                </h2>
-                <p className="mt-2 text-sm text-[var(--ink-muted)]">
-                  Стоимость, P&amp;L, ROI/TWR, волатильность, Шарп, MDD, рыночный VWAP
-                  и налоговые обязательства РБ с пометкой неполноты.
-                </p>
-              </div>
-              <div id="roles" className="p-6 sm:p-8">
-                <h2 className="text-sm font-semibold tracking-wider uppercase">
-                  3 роли доступа + Oracle ML
-                </h2>
-                <p className="mt-2 text-sm text-[var(--ink-muted)]">
-                  Частный инвестор, финансовый консультант и администратор, плюс прогноз
-                  цены и кластеризация активов через DBMS_DATA_MINING.
-                </p>
-              </div>
-            </div>
+            ) : (
+              <p className="mt-5 text-sm leading-relaxed text-[var(--ink-muted)]">
+                Живая телеметрия появится после запуска контейнера Oracle и задания{' '}
+                <code className="font-mono-tabular text-[var(--ink)]">ORACLE_PASSWORD</code>.
+                Приложение не подставляет фиктивные данные.
+              </p>
+            )}
           </aside>
+
+          <div className="divide-y divide-[var(--border)] lg:col-span-7">
+            <div id="architecture" className="p-6 sm:p-10">
+              <h2 className="text-sm font-semibold tracking-wider uppercase">
+                Тонкий клиент поверх PL/SQL
+              </h2>
+              <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[var(--ink-muted)]">
+                Веб-клиент общается с БД через node-oracledb Thin Mode и подписанную
+                httpOnly-сессию без прямых SQL-запросов к таблицам. Вся бизнес-логика и
+                транзакционная целостность живут внутри пакетов PROXIMA_OWNER.
+              </p>
+            </div>
+            <div id="metrics" className="p-6 sm:p-10">
+              <h2 className="text-sm font-semibold tracking-wider uppercase">
+                8 финансовых показателей
+              </h2>
+              <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[var(--ink-muted)]">
+                Текущая стоимость, P&amp;L, ROI/TWR, волатильность, коэффициент Шарпа,
+                максимальная просадка MDD, рыночный VWAP по объёмам и налоговые обязательства
+                РБ с прозрачной пометкой неполноты данных.
+              </p>
+            </div>
+            <div id="roles" className="p-6 sm:p-10">
+              <h2 className="text-sm font-semibold tracking-wider uppercase">
+                3 роли доступа + Oracle ML
+              </h2>
+              <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-[var(--ink-muted)]">
+                Частный инвестор, финансовый консультант и администратор, плюс 5-дневный
+                прогноз цены и кластеризация активов средствами DBMS_DATA_MINING.
+              </p>
+            </div>
+          </div>
         </section>
       </main>
     </div>
