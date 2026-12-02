@@ -90,4 +90,20 @@ describe('mapOracleError', () => {
       mapOracleError({ errorNum: 20622, message: 'ORA-20622: Operation no longer exists' })
     ).toBeInstanceOf(NotFoundError);
   });
+
+  it('корректно переводит ошибки каталога и провайдеров (ORA-20700/20701)', () => {
+    expect(
+      mapOracleError({
+        errorNum: 20700,
+        message: 'ORA-20700: Unsupported external market provider source',
+      })
+    ).toBeInstanceOf(ValidationError);
+
+    expect(
+      mapOracleError({
+        errorNum: 20701,
+        message: 'ORA-20701: Instrument unavailable',
+      })
+    ).toBeInstanceOf(NotFoundError);
+  });
 });

@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:oracle": "tsx src/__tests__/oracle-smoke.integration.ts",
     "test:oracle:t02": "tsx src/__tests__/oracle-t02.integration.ts",
-    "test:oracle:t03": "tsx src/__tests__/oracle-t03.integration.ts"
+    "test:oracle:t03": "tsx src/__tests__/oracle-t03.integration.ts",
+    "test:oracle:t04a": "tsx src/__tests__/oracle-t04a.integration.ts"
   },
   "dependencies": {
     "@fontsource-variable/golos-text": "^5.3.0",

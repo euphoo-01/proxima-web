@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { InstrumentPicker } from '@/components/market/instrument-picker';
 import type { CashBalance } from '@/domain/cash/types';
 import type { InstrumentItem } from '@/domain/catalog/types';
 import type {
@@ -309,6 +310,7 @@ export function TradePanels({
   );
 
   const [tradeDateLocal, setTradeDateLocal] = useState(() => toDateTimeLocalValue());
+  const [availableInstruments, setAvailableInstruments] = useState<InstrumentItem[]>(instruments);
   const [selectedInstrumentId, setSelectedInstrumentId] = useState(
     instruments[0]?.instrumentId ?? ''
   );
@@ -317,7 +319,9 @@ export function TradePanels({
   const [priceStr, setPriceStr] = useState('');
   const [feeStr, setFeeStr] = useState('0');
 
-  const selectedInstrument = instruments.find((i) => i.instrumentId === selectedInstrumentId);
+  const selectedInstrument = availableInstruments.find(
+    (i) => i.instrumentId === selectedInstrumentId
+  );
   const activeCurrency = selectedInstrument?.currencyCode ?? 'USD';
 
   const qtyNum = Number(qtyStr.replace(',', '.'));
@@ -370,28 +374,19 @@ export function TradePanels({
               </div>
             ) : null}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="trade-instrument"
-                  className="text-xs font-medium tracking-wider uppercase"
-                >
-                  Инструмент
-                </label>
-                <select
-                  id="trade-instrument"
-                  name="instrumentId"
-                  value={selectedInstrumentId}
-                  onChange={(e) => setSelectedInstrumentId(e.target.value)}
-                  className="font-mono-tabular h-11 border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-sm text-[var(--ink)] focus:border-[var(--accent)] focus:outline-none"
-                >
-                  {instruments.map((inst) => (
-                    <option key={inst.instrumentId} value={inst.instrumentId}>
-                      {inst.ticker} ({inst.currencyCode}) · {inst.instrumentType}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <div className="space-y-4">
+              <InstrumentPicker
+                instruments={availableInstruments}
+                selectedInstrumentId={selectedInstrumentId}
+                onSelect={(picked) => {
+                  setAvailableInstruments((prev) =>
+                    prev.some((i) => i.instrumentId === picked.instrumentId)
+                      ? prev
+                      : [picked, ...prev]
+                  );
+                  setSelectedInstrumentId(picked.instrumentId);
+                }}
+              />
 
               <div className="flex flex-col gap-1.5">
                 <label

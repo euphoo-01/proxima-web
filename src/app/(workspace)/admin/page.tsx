@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import { getVerifiedSession } from '@/application/auth/current-session';
-import { container } from '@/composition/container';
+import { AdminMarketSync } from '@/components/market/admin-market-sync';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { container } from '@/composition/container';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,14 +68,15 @@ export default async function AdminPage() {
         </div>
       </section>
 
+      <AdminMarketSync />
+
       <section className="border border-[var(--border)] bg-[var(--surface)] p-5">
         <h2 className="text-sm font-semibold tracking-wider uppercase">
           Контур администрирования (T07–T08)
         </h2>
         <p className="mt-2 text-sm text-[var(--ink-muted)]">
           На этапах T07 и T08 здесь откроются управление пользователями/ролями, журнал аудита,
-          архив портфелей, ручное обновление курсов НБРБ и котировок Alpaca/Binance, а также
-          обучение и метрики качества моделей Oracle Machine Learning.
+          архив портфелей, а также обучение и метрики качества моделей Oracle Machine Learning.
         </p>
       </section>
     </div>

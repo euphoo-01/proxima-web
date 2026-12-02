@@ -311,6 +311,29 @@ export function mapOracleError(error: unknown): DomainError {
     );
   }
 
+  if (num === 20700) {
+    const clean = extractCleanOracleLine(message);
+    if (clean.includes('Unsupported external market provider source')) {
+      return new ValidationError('Неразрешённый источник рыночных котировок.');
+    }
+    if (clean.includes('Unsupported external exchange rate source')) {
+      return new ValidationError('Неразрешённый источник курсов валют.');
+    }
+    if (clean.includes('Invalid catalog instrument parameters')) {
+      return new ValidationError(
+        'Некорректные параметры инструмента (допустимы категории Stock, ETF, Cryptocurrency).'
+      );
+    }
+    if (clean.includes('Invalid OHLC prices') || clean.includes('Invalid bar open time or volume')) {
+      return new ValidationError('Котировка не прошла проверку целостности OHLCV.');
+    }
+    return new ValidationError(clean || 'Некорректные параметры рыночного справочника Oracle.');
+  }
+
+  if (num === 20701) {
+    return new NotFoundError('Инструмент не найден в каталоге.');
+  }
+
   if (num === 1) {
     return new ConflictError('Запись с такими ключевыми параметрами уже существует.');
   }

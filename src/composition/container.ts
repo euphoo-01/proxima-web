@@ -3,6 +3,8 @@ import type { ICashRepository } from '@/domain/cash/cash-repository';
 import type { ICatalogRepository } from '@/domain/catalog/catalog-repository';
 import type { ICsvRepository } from '@/domain/csv/csv-repository';
 import type { IDuplicatesRepository } from '@/domain/duplicates/duplicates-repository';
+import type { IExchangeRateProvider, IMarketDataProvider } from '@/domain/market/market-providers';
+import type { IMarketRepository } from '@/domain/market/market-repository';
 import type { IPortfolioRepository } from '@/domain/portfolios/portfolio-repository';
 import type { ITradeRepository } from '@/domain/trades/trade-repository';
 import { AuthService } from '@/application/auth/auth-service';
@@ -10,13 +12,18 @@ import { CashService } from '@/application/cash/cash-service';
 import { CatalogService } from '@/application/catalog/catalog-service';
 import { CsvService } from '@/application/csv/csv-service';
 import { DuplicatesService } from '@/application/duplicates/duplicates-service';
+import { MarketService } from '@/application/market/market-service';
 import { PortfolioService } from '@/application/portfolios/portfolio-service';
 import { TradeService } from '@/application/trades/trade-service';
+import { AlpacaMarketProvider } from '@/infrastructure/market/alpaca-provider';
+import { BinanceMarketProvider } from '@/infrastructure/market/binance-provider';
+import { NbrbExchangeRateProvider } from '@/infrastructure/market/nbrb-provider';
 import { OracleAuthRepository } from '@/infrastructure/oracle/oracle-auth-repository';
 import { OracleCashRepository } from '@/infrastructure/oracle/oracle-cash-repository';
 import { OracleCatalogRepository } from '@/infrastructure/oracle/oracle-catalog-repository';
 import { OracleCsvRepository } from '@/infrastructure/oracle/oracle-csv-repository';
 import { OracleDuplicatesRepository } from '@/infrastructure/oracle/oracle-duplicates-repository';
+import { OracleMarketRepository } from '@/infrastructure/oracle/oracle-market-repository';
 import { OraclePortfolioRepository } from '@/infrastructure/oracle/oracle-portfolio-repository';
 import { OracleTradeRepository } from '@/infrastructure/oracle/oracle-trade-repository';
 
@@ -28,6 +35,7 @@ export interface AppContainer {
   tradeService: TradeService;
   csvService: CsvService;
   duplicatesService: DuplicatesService;
+  marketService: MarketService;
 }
 
 interface ContainerOverrides {
@@ -38,6 +46,9 @@ interface ContainerOverrides {
   tradeRepository?: ITradeRepository;
   csvRepository?: ICsvRepository;
   duplicatesRepository?: IDuplicatesRepository;
+  marketRepository?: IMarketRepository;
+  marketProviders?: readonly IMarketDataProvider[];
+  exchangeRateProvider?: IExchangeRateProvider;
 }
 
 // единая точка сборки зависимостей: в тестах подменяем репозитории без правки сервисов
@@ -50,6 +61,13 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
   const csvRepository = overrides.csvRepository ?? new OracleCsvRepository();
   const duplicatesRepository =
     overrides.duplicatesRepository ?? new OracleDuplicatesRepository();
+  const marketRepository = overrides.marketRepository ?? new OracleMarketRepository();
+  const marketProviders = overrides.marketProviders ?? [
+    new AlpacaMarketProvider(),
+    new BinanceMarketProvider(),
+  ];
+  const exchangeRateProvider =
+    overrides.exchangeRateProvider ?? new NbrbExchangeRateProvider();
 
   return {
     authService: new AuthService(authRepository),
@@ -59,6 +77,7 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
     tradeService: new TradeService(tradeRepository),
     csvService: new CsvService(csvRepository),
     duplicatesService: new DuplicatesService(duplicatesRepository),
+    marketService: new MarketService(marketRepository, marketProviders, exchangeRateProvider),
   };
 }
 

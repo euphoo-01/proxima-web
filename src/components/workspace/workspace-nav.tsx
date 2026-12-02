@@ -15,10 +15,10 @@ function getNavigation(role: UserRole): NavItem[] {
   if (role === 'Admin') {
     return [
       { label: 'Администрирование', href: '/admin', available: true },
+      { label: 'Каталог и котировки', href: '/instruments', available: true },
       { label: 'Пользователи и роли', href: '/admin#users', available: false, sliceTag: 'T08' },
       { label: 'Журнал аудита', href: '/admin#audit', available: false, sliceTag: 'T08' },
       { label: 'Архив и статистика', href: '/admin#archive', available: false, sliceTag: 'T08' },
-      { label: 'Котировки и курсы НБРБ', href: '/admin#market', available: false, sliceTag: 'T08' },
       { label: 'Обучение ML-моделей', href: '/admin#ml', available: false, sliceTag: 'T07' },
     ];
   }
@@ -28,6 +28,7 @@ function getNavigation(role: UserRole): NavItem[] {
     { label: 'Портфели', href: '/portfolios', available: true },
     { label: 'Деньги и обмен', href: '/cash', available: true },
     { label: 'Сделки и история', href: '/trades', available: true },
+    { label: 'Каталог инструментов', href: '/instruments', available: true },
     { label: 'Импорт / Экспорт CSV', href: '/csv', available: true },
     { label: 'Налоги РБ', href: '/dashboard#taxes', available: false, sliceTag: 'T05' },
     { label: 'Финансовые цели', href: '/dashboard#goals', available: false, sliceTag: 'T06' },
