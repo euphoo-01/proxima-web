@@ -16,9 +16,9 @@ function getNavigation(role: UserRole): NavItem[] {
     return [
       { label: 'Администрирование', href: '/admin', available: true },
       { label: 'Каталог и котировки', href: '/instruments', available: true },
-      { label: 'Пользователи и роли', href: '/admin#users', available: false, sliceTag: 'T08' },
-      { label: 'Журнал аудита', href: '/admin#audit', available: false, sliceTag: 'T08' },
-      { label: 'Архив и статистика', href: '/admin#archive', available: false, sliceTag: 'T08' },
+      { label: 'Пользователи и роли', href: '/admin#users', available: true },
+      { label: 'Журнал аудита', href: '/admin#audit', available: true },
+      { label: 'Архив и статистика', href: '/admin#archive', available: true },
       { label: 'Обучение ML-моделей', href: '/admin#ml', available: true },
     ];
   }
@@ -34,7 +34,7 @@ function getNavigation(role: UserRole): NavItem[] {
     { label: 'Финансовые цели', href: '/goals', available: true },
     { label: 'ML-аналитика', href: '/ml', available: true },
     { label: 'Отчёты PDF', href: '/dashboard#pdf', available: false, sliceTag: 'T09' },
-    { label: 'Настройки', href: '/dashboard#settings', available: false, sliceTag: 'T08' },
+    { label: 'Настройки', href: '/settings', available: true },
   ];
 }
 

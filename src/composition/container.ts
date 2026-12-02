@@ -1,3 +1,4 @@
+import type { IAdminRepository } from '@/domain/admin/admin-repository';
 import type { IAnalyticsRepository } from '@/domain/analytics/analytics-repository';
 import type { IAuthRepository } from '@/domain/auth/auth-repository';
 import type { ICashRepository } from '@/domain/cash/cash-repository';
@@ -12,6 +13,8 @@ import type { IPortfolioRepository } from '@/domain/portfolios/portfolio-reposit
 import type { ISettingsRepository } from '@/domain/settings/settings-repository';
 import type { ITaxRepository } from '@/domain/tax/tax-repository';
 import type { ITradeRepository } from '@/domain/trades/trade-repository';
+import type { IWorkspaceRepository } from '@/domain/workspace/workspace-repository';
+import { AdminService } from '@/application/admin/admin-service';
 import { AnalyticsService } from '@/application/analytics/analytics-service';
 import { AuthService } from '@/application/auth/auth-service';
 import { CashService } from '@/application/cash/cash-service';
@@ -25,9 +28,11 @@ import { PortfolioService } from '@/application/portfolios/portfolio-service';
 import { SettingsService } from '@/application/settings/settings-service';
 import { TaxService } from '@/application/tax/tax-service';
 import { TradeService } from '@/application/trades/trade-service';
+import { WorkspaceService } from '@/application/workspace/workspace-service';
 import { AlpacaMarketProvider } from '@/infrastructure/market/alpaca-provider';
 import { BinanceMarketProvider } from '@/infrastructure/market/binance-provider';
 import { NbrbExchangeRateProvider } from '@/infrastructure/market/nbrb-provider';
+import { OracleAdminRepository } from '@/infrastructure/oracle/oracle-admin-repository';
 import { OracleAnalyticsRepository } from '@/infrastructure/oracle/oracle-analytics-repository';
 import { OracleAuthRepository } from '@/infrastructure/oracle/oracle-auth-repository';
 import { OracleCashRepository } from '@/infrastructure/oracle/oracle-cash-repository';
@@ -41,6 +46,7 @@ import { OraclePortfolioRepository } from '@/infrastructure/oracle/oracle-portfo
 import { OracleSettingsRepository } from '@/infrastructure/oracle/oracle-settings-repository';
 import { OracleTaxRepository } from '@/infrastructure/oracle/oracle-tax-repository';
 import { OracleTradeRepository } from '@/infrastructure/oracle/oracle-trade-repository';
+import { OracleWorkspaceRepository } from '@/infrastructure/oracle/oracle-workspace-repository';
 
 export interface AppContainer {
   authService: AuthService;
@@ -56,6 +62,8 @@ export interface AppContainer {
   taxService: TaxService;
   goalService: GoalService;
   mlService: MlService;
+  adminService: AdminService;
+  workspaceService: WorkspaceService;
 }
 
 interface ContainerOverrides {
@@ -74,6 +82,8 @@ interface ContainerOverrides {
   taxRepository?: ITaxRepository;
   goalRepository?: IGoalRepository;
   mlRepository?: IMlRepository;
+  adminRepository?: IAdminRepository;
+  workspaceRepository?: IWorkspaceRepository;
 }
 
 // единая точка сборки зависимостей: в тестах подменяем репозитории без правки сервисов
@@ -98,6 +108,8 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
   const taxRepository = overrides.taxRepository ?? new OracleTaxRepository();
   const goalRepository = overrides.goalRepository ?? new OracleGoalRepository();
   const mlRepository = overrides.mlRepository ?? new OracleMlRepository();
+  const adminRepository = overrides.adminRepository ?? new OracleAdminRepository();
+  const workspaceRepository = overrides.workspaceRepository ?? new OracleWorkspaceRepository();
 
   return {
     authService: new AuthService(authRepository),
@@ -113,6 +125,8 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
     taxService: new TaxService(taxRepository),
     goalService: new GoalService(goalRepository),
     mlService: new MlService(mlRepository),
+    adminService: new AdminService(adminRepository),
+    workspaceService: new WorkspaceService(workspaceRepository),
   };
 }
 

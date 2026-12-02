@@ -184,8 +184,36 @@ export function mapOracleError(error: unknown): DomainError {
     return new AuthError('Неверный логин или пароль, либо учётная запись заблокирована.');
   }
 
-  if (num === 20302 || num === 20500 || num === 20501) {
+  if (num === 20302) {
     return new ForbiddenError('Недостаточно прав для выполнения операции.');
+  }
+
+  if (num === 20500) {
+    return new ValidationError('Указана неподдерживаемая роль пользователя.');
+  }
+
+  if (num === 20501) {
+    return new ConflictError(
+      'Нельзя заблокировать или понизить роль последнего активного администратора.',
+      'LAST_ADMIN_PROTECTED'
+    );
+  }
+
+  if (num === 20502) {
+    return new ValidationError('Указан неподдерживаемый статус учётной записи.');
+  }
+
+  if (num === 20503) {
+    return new ValidationError(
+      'Некорректные параметры пагинации журнала аудита (offset ≥ 0, limit 1..100).'
+    );
+  }
+
+  if (num === 20504) {
+    return new ConflictError(
+      'Операция доступна только для архивного портфеля.',
+      'ARCHIVED_PORTFOLIO_REQUIRED'
+    );
   }
 
   if (num === 20400 || num === 20720 || num === 20100 || num === 20101) {
@@ -323,6 +351,10 @@ export function mapOracleError(error: unknown): DomainError {
       return new ValidationError('Сохранённые допущения цели некорректны.');
     }
     return new ValidationError(clean || 'Некорректные параметры настроек или цели.');
+  }
+
+  if (num === 20603) {
+    return new ConflictError('Тег с таким названием уже существует.', 'TAG_ALREADY_EXISTS');
   }
 
   if (num === 20600) {
