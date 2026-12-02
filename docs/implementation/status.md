@@ -14,8 +14,8 @@
 | T04 | Риск портфеля, VWAP, каталог API и Дашборд | Выполнено | **T04a + T04b выполнены**: динамический каталог API (`Stock`/`ETF`/`Cryptocurrency`, Alpaca/Binance/НБРБ), `/instruments`, карточка `/instruments/[instrumentId]` с OHLCV-графиком и `instrument_vwap`/`instrument_risk`; расширен Oracle `pkg_analytics` (волатильность, Шарп с сохранённой Rf, MDD, смешанный календарь `252`/`365`, рыночный VWAP); обновлён `/dashboard` с интерактивными графиками, настройкой безрисковой ставки и честным блоком `issues`. |
 | T05 | Налоги РБ с контролем неполноты | Выполнено | Новый PL/SQL-пакет `pkg_tax` (`31_tax.sql`, SQL-тесты `115_tax_tests.sql`), интерфейс `ITaxRepository` / `OracleTaxRepository`, `TaxService`, страница `/taxes` с выбором года/профиля/крипто-режима (ПВТ vs 13%), компактным статусом «Расчёт неполный (N)», раскрываемым списком «Что исправить» и кнопкой дозагрузки курсов НБРБ. Живой тест `pnpm test:oracle:t05` пройден. |
 | T06 | Финансовые цели и сценарный прогноз | Выполнено | В `pkg_workspace` (`27_workspace.sql`) добавлена процедура траектории `project_goal_trajectory`, пройдены SQL-тесты `101_workspace_tests.sql` и `116_goals_trajectory_tests.sql`; реализованы `IGoalRepository` / `OracleGoalRepository`, `GoalService`, страница `/goals` с формой целей (без скрытой доходности 8%), KPI, явным блоком допущений и угловатым SVG-графиком `GoalTrajectoryChart`. Живой тест `pnpm test:oracle:t06` пройден. |
-| T07 | Oracle ML (прогноз цены и кластеризация) | В работе | Следующий этап: `pkg_ml` на `DBMS_DATA_MINING` (ML-1 5-дневный прогноз + ML-3 k-means кластеризация), админские запуски обучения и экраны ML. |
-| T08 | Администрирование, источники, архив и настройки | Ожидает | Требуются внешние адаптеры (НБРБ/Alpaca/Binance) и веб-разделы. |
+| T07 | Oracle ML (прогноз цены и кластеризация) | Выполнено | Новый PL/SQL-пакет `pkg_ml` (`32_ml.sql`, SQL-тесты `117_ml_tests.sql`) на `DBMS_DATA_MINING.CREATE_MODEL2` (GLM Ridge для ML-1 на 5 торговых/календарных дней с временным holdout MAE/RMSE/MAPE и K-Means для ML-3 по доходности/волатильности/MDD), интерфейс `IMlRepository` / `OracleMlRepository`, `MlService`, панель обучения/журнала в `/admin#ml` и read-only экран `/ml` с SVG-графиками прогноза и кластеров. Живой тест `pnpm test:oracle:t07` пройден (`AAPL` + `TSLA`). |
+| T08 | Администрирование, источники, архив и настройки | В работе | Следующий этап: управление пользователями/ролями/блокировками, журнал аудита, архив портфелей, теги активов, уведомления и страница `/settings`. |
 | T09 | Воспроизводимый PDF-отчёт | Ожидает | Требуются процедура снимка в Oracle и генерация PDF. |
 | T10 | Нагрузочное тестирование (>= 100 000 строк) | Ожидает | Требуются генератор объёма, `DBMS_XPLAN` и оптимизация. |
 | T11 | Docker-деплой и финальный аудит UI | Ожидает | Требуются production Compose + Caddy и аудит всех экранов. |
@@ -64,3 +64,12 @@
 - `pnpm test` (`vitest run`) — успешно: 14 тестовых файлов, 41/41 проверок (включая `goal-service.test.ts`).
 - `pnpm test:oracle:t06` — успешно: `PASS oracle-t06: projected24m=3935.46 USD, points=25`.
 - Живой hot-reload сервер (`pnpm dev`): `/goals` → `307`.
+
+## Проверенные команды (`T07`)
+
+- Oracle SQL деплой (`32_ml.sql`, `26_api_grants.sql`, `CREATE MINING MODEL` и `DBMS_DATA_MINING`) и прогон `117_ml_tests.sql` в `proxima_v1-oracle-1` — успешно (`ALL 117_ml_tests PASSED`, 0 ошибок компиляции).
+- `pnpm typecheck` (`tsc --noEmit`) — успешно, 0 ошибок.
+- `pnpm lint` (`next lint`) — успешно, 0 предупреждений и ошибок.
+- `pnpm test` (`vitest run`) — успешно: 15 тестовых файлов, 44/44 проверок (включая `ml-service.test.ts`).
+- `pnpm test:oracle:t07` — успешно: `PASS oracle-t07: ml1_run=61ADA94BB44F37A9E063030013AC2FA5, aapl_rmse=4.3047, cluster_ready=2`.
+- Живой hot-reload сервер (`pnpm dev`): `/ml` → `307`, `/admin` → `307`.

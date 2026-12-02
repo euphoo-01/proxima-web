@@ -1,16 +1,14 @@
 import { redirect } from 'next/navigation';
 import { getVerifiedSession } from '@/application/auth/current-session';
 import { AdminMarketSync } from '@/components/market/admin-market-sync';
+import { AdminMlPanel } from '@/components/ml/admin-ml-panel';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { container } from '@/composition/container';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPage() {
-  const [sessionState, catalog] = await Promise.all([
-    getVerifiedSession(),
-    container.catalogService.getSnapshot(),
-  ]);
+  const sessionState = await getVerifiedSession();
 
   if (sessionState.status !== 'authenticated') {
     redirect('/login');
@@ -21,7 +19,12 @@ export default async function AdminPage() {
     redirect('/dashboard');
   }
 
-  const { identity } = sessionState.session;
+  const { identity, token } = sessionState.session;
+  const [catalog, readiness, runs] = await Promise.all([
+    container.catalogService.getSnapshot(),
+    container.mlService.listInstrumentReadiness(token),
+    container.mlService.listTrainingRuns(token, 30),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -70,13 +73,15 @@ export default async function AdminPage() {
 
       <AdminMarketSync />
 
+      <AdminMlPanel initialReadiness={readiness} initialRuns={runs} />
+
       <section className="border border-[var(--border)] bg-[var(--surface)] p-5">
         <h2 className="text-sm font-semibold tracking-wider uppercase">
-          Контур администрирования (T07–T08)
+          Контур администрирования (T08)
         </h2>
         <p className="mt-2 text-sm text-[var(--ink-muted)]">
-          На этапах T07 и T08 здесь откроются управление пользователями/ролями, журнал аудита,
-          архив портфелей, а также обучение и метрики качества моделей Oracle Machine Learning.
+          На этапе T08 здесь откроются управление пользователями/ролями, блокировка с отзывом
+          сессий, журнал аудита и управление архивом портфелей.
         </p>
       </section>
     </div>

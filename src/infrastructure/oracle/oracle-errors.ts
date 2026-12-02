@@ -381,6 +381,45 @@ export function mapOracleError(error: unknown): DomainError {
     return new NotFoundError('Портфель недоступен для налогового расчёта или перенесён в архив.');
   }
 
+  if (num === 20760) {
+    return new ForbiddenError(
+      'Запуск обучения и просмотр журнала ML-моделей доступны только администратору.'
+    );
+  }
+
+  if (num === 20761) {
+    const clean = extractCleanOracleLine(message);
+    if (clean.includes('minimum 30 daily bars')) {
+      return new ValidationError(
+        'Для обучения ML-1 (прогноз цены) требуется минимум 30 дневных котировок по инструменту.'
+      );
+    }
+    if (clean.includes('Cluster count k must be an integer between 2 and 8')) {
+      return new ValidationError('Число кластеров k должно быть целым от 2 до 8.');
+    }
+    if (clean.includes('at least 20 daily bars for requested cluster count')) {
+      return new ValidationError(
+        'Недостаточно инструментов с историей ≥ 20 дневных баров для выбранного числа кластеров k.'
+      );
+    }
+    if (clean.includes('Limit must be an integer between 1 and 200')) {
+      return new ValidationError('Лимит записей журнала обучения должен быть от 1 до 200.');
+    }
+    return new ValidationError(clean || 'Некорректные параметры запуска Oracle Machine Learning.');
+  }
+
+  if (num === 20762) {
+    return new NotFoundError('Инструмент не найден в каталоге.');
+  }
+
+  if (num === 20763) {
+    return new DomainError(
+      'Ошибка обучения модели Oracle Machine Learning. Подробности зафиксированы в журнале запусков.',
+      'ML_TRAINING_ERROR',
+      500
+    );
+  }
+
   if (num === 1) {
     return new ConflictError('Запись с такими ключевыми параметрами уже существует.');
   }

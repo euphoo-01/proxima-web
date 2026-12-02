@@ -146,9 +146,17 @@ export function InstrumentDetailView({
           </p>
         </div>
 
-        <Button type="button" loading={isPending} onClick={handleRefreshQuotes}>
-          Обновить котировки (90 дн.)
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href={`/ml?instrument=${instrument.instrumentId}`}
+            className="inline-flex h-10 items-center border border-[var(--border)] bg-[var(--surface-elevated)] px-4 text-xs font-medium hover:border-[var(--ink)]"
+          >
+            ML-прогноз
+          </Link>
+          <Button type="button" loading={isPending} onClick={handleRefreshQuotes}>
+            Обновить котировки (90 дн.)
+          </Button>
+        </div>
       </div>
 
       {/* выбор периода */}

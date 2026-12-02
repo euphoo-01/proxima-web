@@ -46,6 +46,8 @@ WHENEVER OSERROR EXIT FAILURE
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 CONNECT sys/"${ORACLE_ADMIN_PASSWORD}"@localhost:1521/FREEPDB1 AS SYSDBA
 GRANT EXECUTE ON sys.dbms_crypto TO proxima_owner;
+GRANT EXECUTE ON sys.dbms_data_mining TO proxima_owner;
+GRANT CREATE MINING MODEL TO proxima_owner;
 ALTER SESSION SET CURRENT_SCHEMA=proxima_owner;
 @/opt/proxima/sql/15_auth_sessions.sql
 @/opt/proxima/sql/16_integration_fields.sql
@@ -60,6 +62,7 @@ CREATE OR REPLACE CONTEXT proxima_ctx USING proxima_owner.pkg_auth;
 @/opt/proxima/sql/28_market.sql
 @/opt/proxima/sql/29_analytics.sql
 @/opt/proxima/sql/31_tax.sql
+@/opt/proxima/sql/32_ml.sql
 @/opt/proxima/sql/39_csv.sql
 @/opt/proxima/sql/41_duplicates.sql
 @/opt/proxima/sql/26_api_grants.sql
@@ -115,8 +118,9 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 CONNECT sys/"${ORACLE_ADMIN_PASSWORD}"@localhost:1521/FREEPDB1 AS SYSDBA
 @/opt/proxima/sql/05_security_foundation.sql
 CREATE USER proxima_owner IDENTIFIED BY "${ORACLE_OWNER_PASSWORD}" DEFAULT TABLESPACE users QUOTA 200M ON users PROFILE proxima_owner_profile;
-GRANT CREATE SESSION, CREATE TABLE, CREATE PROCEDURE TO proxima_owner;
+GRANT CREATE SESSION, CREATE TABLE, CREATE PROCEDURE, CREATE MINING MODEL TO proxima_owner;
 GRANT EXECUTE ON sys.dbms_crypto TO proxima_owner;
+GRANT EXECUTE ON sys.dbms_data_mining TO proxima_owner;
 CREATE USER proxima_app IDENTIFIED BY "${ORACLE_APP_PASSWORD}" PROFILE proxima_runtime_profile;
 CONNECT proxima_owner/"${ORACLE_OWNER_PASSWORD}"@localhost:1521/FREEPDB1
 @/opt/proxima/sql/10_schema.sql
@@ -131,6 +135,7 @@ CONNECT proxima_owner/"${ORACLE_OWNER_PASSWORD}"@localhost:1521/FREEPDB1
 @/opt/proxima/sql/28_market.sql
 @/opt/proxima/sql/29_analytics.sql
 @/opt/proxima/sql/31_tax.sql
+@/opt/proxima/sql/32_ml.sql
 @/opt/proxima/sql/39_csv.sql
 @/opt/proxima/sql/41_duplicates.sql
 @/opt/proxima/sql/30_seed.sql

@@ -19,7 +19,7 @@ function getNavigation(role: UserRole): NavItem[] {
       { label: 'Пользователи и роли', href: '/admin#users', available: false, sliceTag: 'T08' },
       { label: 'Журнал аудита', href: '/admin#audit', available: false, sliceTag: 'T08' },
       { label: 'Архив и статистика', href: '/admin#archive', available: false, sliceTag: 'T08' },
-      { label: 'Обучение ML-моделей', href: '/admin#ml', available: false, sliceTag: 'T07' },
+      { label: 'Обучение ML-моделей', href: '/admin#ml', available: true },
     ];
   }
 
@@ -32,7 +32,7 @@ function getNavigation(role: UserRole): NavItem[] {
     { label: 'Импорт / Экспорт CSV', href: '/csv', available: true },
     { label: 'Налоги РБ', href: '/taxes', available: true },
     { label: 'Финансовые цели', href: '/goals', available: true },
-    { label: 'ML-аналитика', href: '/dashboard#ml', available: false, sliceTag: 'T07' },
+    { label: 'ML-аналитика', href: '/ml', available: true },
     { label: 'Отчёты PDF', href: '/dashboard#pdf', available: false, sliceTag: 'T09' },
     { label: 'Настройки', href: '/dashboard#settings', available: false, sliceTag: 'T08' },
   ];
