@@ -20,6 +20,146 @@ function extractBracketStep(message: string): string | null {
   return match ? match[1] : null;
 }
 
+// берём первую осмысленную строку без хвоста ORA-06512, чтобы не светить стектрейс pl/sql
+function extractCleanOracleLine(message: string): string {
+  const firstLine = message.split(/\r?\n/)[0] ?? message;
+  return firstLine.replace(/^ORA-\d{5}:\s*/i, '').trim();
+}
+
+function mapCsvErrorMessage(rawMessage: string): DomainError {
+  const clean = extractCleanOracleLine(rawMessage);
+  if (clean.includes('Investor or consultant required')) {
+    return new ForbiddenError('Операция доступна только инвестору или финансовому консультанту.');
+  }
+  if (
+    clean.includes('Portfolio unavailable') ||
+    clean.includes('Batch unavailable') ||
+    clean.includes('Row unavailable')
+  ) {
+    return new NotFoundError('Портфель, пакет CSV или строка недоступны.');
+  }
+  if (clean.includes('Batch already imported')) {
+    return new ConflictError(
+      'Этот пакет CSV уже импортирован — повторное применение и правка запрещены.',
+      'CSV_BATCH_IMPORTED'
+    );
+  }
+  if (clean.includes('Unsupported CSV header')) {
+    return new ValidationError(
+      'Неподдерживаемый заголовок CSV. Ожидается канонический 10-колоночный (или 8-колоночный) формат.'
+    );
+  }
+  if (clean.includes('CSV row limit exceeded')) {
+    return new ValidationError(
+      'Превышен лимит импорта: не более 1000 строк данных в одном файле.'
+    );
+  }
+  if (clean.includes('CSV must contain 1..262144 characters')) {
+    return new ValidationError(
+      'Файл CSV должен содержать от 1 до 262 144 символов и иметь непустое имя.'
+    );
+  }
+  if (clean.includes('CSV contains no data rows') || clean.includes('Empty batch')) {
+    return new ValidationError('В CSV-файле нет ни одной строки с операциями.');
+  }
+  if (clean.includes('Correct invalid rows before validation')) {
+    return new ValidationError(
+      'Сначала исправьте все строки с ошибками, затем повторите проверку пакета.'
+    );
+  }
+  if (clean.includes('Export start date must not exceed end date')) {
+    return new ValidationError('Дата начала периода экспорта не может быть позже даты окончания.');
+  }
+  if (clean.includes('CSV record exceeds 8000 characters')) {
+    return new ValidationError('Длина одной логической записи CSV превышает 8000 символов.');
+  }
+  if (clean.includes('Invalid replacement row length')) {
+    return new ValidationError('Заменяющая строка не должна быть пустой и длиннее 8000 символов.');
+  }
+  return new ValidationError(clean || 'Ошибка проверки CSV на стороне Oracle.');
+}
+
+function mapDuplicatesErrorMessage(rawMessage: string): ValidationError {
+  const clean = extractCleanOracleLine(rawMessage);
+  if (clean.includes('At least one group decision required')) {
+    return new ValidationError('Выберите решение хотя бы для одной группы дубликатов.');
+  }
+  if (clean.includes('exceed 24-hour similarity window')) {
+    return new ValidationError('Операции в группе выходят за 24-часовое окно сравнения.');
+  }
+  if (clean.includes('keep_transaction_id must belong to member_ids')) {
+    return new ValidationError(
+      'Выбранная сохраняемая операция должна входить в состав своей группы дубликатов.'
+    );
+  }
+  if (clean.includes('identical instrument, currency, quantity and price')) {
+    return new ValidationError(
+      'Участники группы различаются по типу, инструменту, валюте, количеству или сумме.'
+    );
+  }
+  return new ValidationError(clean || 'Некорректные параметры разбора дубликатов.');
+}
+
+// переводим ошибки конкретных строк import_rows без сырого ORA-префикса
+export function formatCsvRowError(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const simPrefix = 'Batch history validation failed; offending row not isolated:';
+  if (trimmed.startsWith(simPrefix)) {
+    const inner = trimmed.slice(simPrefix.length).trim();
+    const numMatch = inner.match(/^ORA-(\d{5})/i);
+    if (numMatch) {
+      const mapped = mapOracleError({ errorNum: Number(numMatch[1]), message: inner });
+      return `Симуляция истории не пройдена (виновная строка пакета не изолирована): ${mapped.message}`;
+    }
+    return `Симуляция истории не пройдена: ${extractCleanOracleLine(inner)}`;
+  }
+
+  const clean = extractCleanOracleLine(trimmed);
+  if (clean.includes('Expected ISO8601 timestamp with timezone')) {
+    return 'Дата должна быть в формате ISO-8601 с часовым поясом (например, 2026-11-10T10:00:00Z).';
+  }
+  if (clean.includes('Operation timestamp must not be in the future')) {
+    return 'Дата операции не может быть в будущем.';
+  }
+  if (clean.includes('Unknown currency')) {
+    return 'Неизвестный трёхбуквенный код валюты.';
+  }
+  if (clean.includes('Invalid currency')) {
+    return 'Некорректный код валюты (ожидаются 3 заглавные латинские буквы).';
+  }
+  if (clean.includes('Unknown ticker/currency')) {
+    return 'Инструмент с такой парой тикера и валюты не найден в каталоге.';
+  }
+  if (clean.includes('Unsupported operation type')) {
+    return 'Неподдерживаемый тип операции (допустимы Deposit, Withdrawal, Buy, Sell).';
+  }
+  if (clean.includes('Invalid decimal number')) {
+    return 'Некорректное числовое значение (используйте точку без разделителей тысяч).';
+  }
+  if (clean.includes('Trade quantity and price must be positive')) {
+    return 'Для сделки количество и цена должны быть строго больше нуля.';
+  }
+  if (clean.includes('Trade amount disagrees with quantity and price')) {
+    return 'Поле amount расходится с произведением quantity × price.';
+  }
+  if (clean.includes('Cash requires empty ticker, zero quantity/price and amount column')) {
+    return 'Для Deposit/Withdrawal нужны 10 колонок, пустой тикер, нулевые quantity/price и положительный amount.';
+  }
+  if (clean.includes('Invalid fee or operation order')) {
+    return 'Комиссия должна быть ≥ 0, а operation_order — целым числом ≥ 0.';
+  }
+  if (clean.includes('Expected 8 or 10 CSV columns')) {
+    return 'Ожидается 8 или 10 колонок CSV в записи.';
+  }
+  if (clean.includes('Unclosed quoted field')) {
+    return 'Незакрытая двойная кавычка в записи CSV.';
+  }
+  return clean;
+}
+
 // переводим суровые коды ora-/njs- в внятные доменные ошибки без утечки потрохов бд на фронт
 export function mapOracleError(error: unknown): DomainError {
   if (error instanceof DomainError) {
@@ -141,6 +281,34 @@ export function mapOracleError(error: unknown): DomainError {
       return new ValidationError('Укажите корректную дату оценки (не в будущем).');
     }
     return new ValidationError('Параметры операции не прошли серверную проверку в Oracle.');
+  }
+
+  if (num === 20601) {
+    return new ConflictError(
+      'Этот файл уже загружался или импортирован в выбранный портфель.',
+      'CSV_FILE_ALREADY_EXISTS'
+    );
+  }
+
+  if (num === 20600) {
+    return mapCsvErrorMessage(message);
+  }
+
+  if (num === 20620) {
+    return mapDuplicatesErrorMessage(message);
+  }
+
+  if (num === 20621) {
+    return new ConflictError(
+      'Конфликт решений в пересекающихся группах: одна операция одновременно оставлена и помечена на удаление.',
+      'DUPLICATE_CONFLICT'
+    );
+  }
+
+  if (num === 20622) {
+    return new NotFoundError(
+      'Одна из операций в группе дубликатов уже изменена или удалена. Обновите список групп.'
+    );
   }
 
   if (num === 1) {

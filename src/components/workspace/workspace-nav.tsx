@@ -28,7 +28,7 @@ function getNavigation(role: UserRole): NavItem[] {
     { label: 'Портфели', href: '/portfolios', available: true },
     { label: 'Деньги и обмен', href: '/cash', available: true },
     { label: 'Сделки и история', href: '/trades', available: true },
-    { label: 'Импорт / Экспорт CSV', href: '/dashboard#csv', available: false, sliceTag: 'T03' },
+    { label: 'Импорт / Экспорт CSV', href: '/csv', available: true },
     { label: 'Налоги РБ', href: '/dashboard#taxes', available: false, sliceTag: 'T05' },
     { label: 'Финансовые цели', href: '/dashboard#goals', available: false, sliceTag: 'T06' },
     { label: 'ML-аналитика', href: '/dashboard#ml', available: false, sliceTag: 'T07' },

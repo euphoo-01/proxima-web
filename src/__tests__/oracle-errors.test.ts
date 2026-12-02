@@ -59,4 +59,35 @@ describe('mapOracleError', () => {
       ConflictError
     );
   });
+
+  it('корректно переводит ошибки CSV (ORA-20600/20601) и дубликатов (ORA-20620..20622)', () => {
+    const dupFile = mapOracleError({
+      errorNum: 20601,
+      message: 'ORA-20601: File already staged or imported for this portfolio',
+    });
+    expect(dupFile).toBeInstanceOf(ConflictError);
+    expect(dupFile.code).toBe('CSV_FILE_ALREADY_EXISTS');
+
+    expect(
+      mapOracleError({ errorNum: 20600, message: 'ORA-20600: Unsupported CSV header' })
+    ).toBeInstanceOf(ValidationError);
+
+    expect(
+      mapOracleError({
+        errorNum: 20620,
+        message: 'ORA-20620: keep_transaction_id must belong to member_ids',
+      })
+    ).toBeInstanceOf(ValidationError);
+
+    const dupConflict = mapOracleError({
+      errorNum: 20621,
+      message: 'ORA-20621: Conflicting decisions across overlapping groups',
+    });
+    expect(dupConflict).toBeInstanceOf(ConflictError);
+    expect(dupConflict.code).toBe('DUPLICATE_CONFLICT');
+
+    expect(
+      mapOracleError({ errorNum: 20622, message: 'ORA-20622: Operation no longer exists' })
+    ).toBeInstanceOf(NotFoundError);
+  });
 });

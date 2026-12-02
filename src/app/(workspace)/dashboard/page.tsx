@@ -73,6 +73,13 @@ export default async function DashboardPage() {
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
               <Link
+                href="/csv"
+                className="inline-flex h-10 items-center gap-1.5 border border-[var(--border)] bg-[var(--surface-elevated)] px-4 text-xs font-medium hover:border-[var(--ink)]"
+              >
+                <span>CSV импорт / экспорт</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+              <Link
                 href="/trades"
                 className="inline-flex h-10 items-center gap-1.5 border border-[var(--accent)] bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)]"
               >

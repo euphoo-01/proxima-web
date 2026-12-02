@@ -102,6 +102,26 @@ export function hexToRaw(hex: string): Buffer {
   return Buffer.from(hex.trim(), 'hex');
 }
 
+// безопасно вычитываем временный или табличный clob целиком и обязательно закрываем lob-дескриптор
+export async function readOracleClob(
+  value: oracledb.Lob | string | null | undefined
+): Promise<string> {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+
+  try {
+    const data = await value.getData();
+    if (!data) return '';
+    return typeof data === 'string' ? data : Buffer.from(data).toString('utf8');
+  } finally {
+    try {
+      value.destroy();
+    } catch {
+      // уже закрыт драйвером или при обрыве соединения
+    }
+  }
+}
+
 // закрываем пул в cli-скриптах и тестах, чтобы node не висел на живом коннекте poolMin
 export async function closeOraclePool(): Promise<void> {
   const poolPromise = globalForOracle.__proximaOraclePoolPromise;
