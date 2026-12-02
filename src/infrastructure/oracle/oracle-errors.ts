@@ -28,7 +28,7 @@ function extractCleanOracleLine(message: string): string {
 
 function mapCsvErrorMessage(rawMessage: string): DomainError {
   const clean = extractCleanOracleLine(rawMessage);
-  if (clean.includes('Investor or consultant required')) {
+  if (clean.includes('Investor or consultant')) {
     return new ForbiddenError('Операция доступна только инвестору или финансовому консультанту.');
   }
   if (
@@ -300,6 +300,27 @@ export function mapOracleError(error: unknown): DomainError {
     }
     if (clean.includes('Invalid risk-free rate or currency') || clean.includes('Unknown risk-free currency')) {
       return new ValidationError('Укажите безрисковую ставку > -100% и допустимую 3-буквенную валюту.');
+    }
+    if (clean.includes('Invalid goal parameters')) {
+      return new ValidationError(
+        'Проверьте название цели (1–255 символов), целевую сумму (> 0), ежемесячное пополнение (≥ 0) и ожидаемую доходность (> -100%).'
+      );
+    }
+    if (clean.includes('Unknown goal currency')) {
+      return new ValidationError('Указанная валюта цели не найдена в справочнике.');
+    }
+    if (clean.includes('Capital must be nonnegative and months an integer from 0 to 1200')) {
+      return new ValidationError(
+        'Начальный капитал должен быть ≥ 0, а горизонт — целым числом от 0 до 1200 месяцев.'
+      );
+    }
+    if (clean.includes('Projection exceeds supported numeric range')) {
+      return new ValidationError(
+        'Итоговая сумма прогноза выходит за поддерживаемый числовой диапазон — уменьшите горизонт или ставку доходности.'
+      );
+    }
+    if (clean.includes('Invalid stored goal assumptions')) {
+      return new ValidationError('Сохранённые допущения цели некорректны.');
     }
     return new ValidationError(clean || 'Некорректные параметры настроек или цели.');
   }

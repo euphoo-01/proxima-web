@@ -4,6 +4,7 @@ import type { ICashRepository } from '@/domain/cash/cash-repository';
 import type { ICatalogRepository } from '@/domain/catalog/catalog-repository';
 import type { ICsvRepository } from '@/domain/csv/csv-repository';
 import type { IDuplicatesRepository } from '@/domain/duplicates/duplicates-repository';
+import type { IGoalRepository } from '@/domain/goals/goal-repository';
 import type { IExchangeRateProvider, IMarketDataProvider } from '@/domain/market/market-providers';
 import type { IMarketRepository } from '@/domain/market/market-repository';
 import type { IPortfolioRepository } from '@/domain/portfolios/portfolio-repository';
@@ -16,6 +17,7 @@ import { CashService } from '@/application/cash/cash-service';
 import { CatalogService } from '@/application/catalog/catalog-service';
 import { CsvService } from '@/application/csv/csv-service';
 import { DuplicatesService } from '@/application/duplicates/duplicates-service';
+import { GoalService } from '@/application/goals/goal-service';
 import { MarketService } from '@/application/market/market-service';
 import { PortfolioService } from '@/application/portfolios/portfolio-service';
 import { SettingsService } from '@/application/settings/settings-service';
@@ -30,6 +32,7 @@ import { OracleCashRepository } from '@/infrastructure/oracle/oracle-cash-reposi
 import { OracleCatalogRepository } from '@/infrastructure/oracle/oracle-catalog-repository';
 import { OracleCsvRepository } from '@/infrastructure/oracle/oracle-csv-repository';
 import { OracleDuplicatesRepository } from '@/infrastructure/oracle/oracle-duplicates-repository';
+import { OracleGoalRepository } from '@/infrastructure/oracle/oracle-goal-repository';
 import { OracleMarketRepository } from '@/infrastructure/oracle/oracle-market-repository';
 import { OraclePortfolioRepository } from '@/infrastructure/oracle/oracle-portfolio-repository';
 import { OracleSettingsRepository } from '@/infrastructure/oracle/oracle-settings-repository';
@@ -48,6 +51,7 @@ export interface AppContainer {
   analyticsService: AnalyticsService;
   settingsService: SettingsService;
   taxService: TaxService;
+  goalService: GoalService;
 }
 
 interface ContainerOverrides {
@@ -64,6 +68,7 @@ interface ContainerOverrides {
   analyticsRepository?: IAnalyticsRepository;
   settingsRepository?: ISettingsRepository;
   taxRepository?: ITaxRepository;
+  goalRepository?: IGoalRepository;
 }
 
 // единая точка сборки зависимостей: в тестах подменяем репозитории без правки сервисов
@@ -86,6 +91,7 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
   const analyticsRepository = overrides.analyticsRepository ?? new OracleAnalyticsRepository();
   const settingsRepository = overrides.settingsRepository ?? new OracleSettingsRepository();
   const taxRepository = overrides.taxRepository ?? new OracleTaxRepository();
+  const goalRepository = overrides.goalRepository ?? new OracleGoalRepository();
 
   return {
     authService: new AuthService(authRepository),
@@ -99,6 +105,7 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
     analyticsService: new AnalyticsService(analyticsRepository),
     settingsService: new SettingsService(settingsRepository),
     taxService: new TaxService(taxRepository),
+    goalService: new GoalService(goalRepository),
   };
 }
 

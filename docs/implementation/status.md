@@ -13,8 +13,8 @@
 | T03 | CSV-импорт, дубликаты и CSV-экспорт | Выполнено | Реализованы интерфейсы `ICsvRepository` / `IDuplicatesRepository`, Oracle-репозитории поверх `pkg_csv` и `pkg_duplicates`, Route Handler `/api/csv/export` (UTF-8 без BOM), страница `/csv` с тремя вкладками (импорт с сохранением BOM при загрузке, построчная правка RFC-4180 и симуляция истории; ручной разбор пересекающихся групп дубликатов с предпросмотром под `SAVEPOINT`; экспорт за период со счётчиком пропущенных FX-ног). Живой тест `pnpm test:oracle:t03` пройден. |
 | T04 | Риск портфеля, VWAP, каталог API и Дашборд | Выполнено | **T04a + T04b выполнены**: динамический каталог API (`Stock`/`ETF`/`Cryptocurrency`, Alpaca/Binance/НБРБ), `/instruments`, карточка `/instruments/[instrumentId]` с OHLCV-графиком и `instrument_vwap`/`instrument_risk`; расширен Oracle `pkg_analytics` (волатильность, Шарп с сохранённой Rf, MDD, смешанный календарь `252`/`365`, рыночный VWAP); обновлён `/dashboard` с интерактивными графиками, настройкой безрисковой ставки и честным блоком `issues`. |
 | T05 | Налоги РБ с контролем неполноты | Выполнено | Новый PL/SQL-пакет `pkg_tax` (`31_tax.sql`, SQL-тесты `115_tax_tests.sql`), интерфейс `ITaxRepository` / `OracleTaxRepository`, `TaxService`, страница `/taxes` с выбором года/профиля/крипто-режима (ПВТ vs 13%), компактным статусом «Расчёт неполный (N)», раскрываемым списком «Что исправить» и кнопкой дозагрузки курсов НБРБ. Живой тест `pnpm test:oracle:t05` пройден. |
-| T06 | Финансовые цели и сценарный прогноз | В работе | Следующий этап: аудит/тестирование процедур целей в `pkg_workspace` и страница `/goals` со сценарной траекторией. |
-| T07 | Oracle ML (прогноз цены и кластеризация) | Ожидает | Требуются `pkg_ml` на `DBMS_DATA_MINING` и экраны ML. |
+| T06 | Финансовые цели и сценарный прогноз | Выполнено | В `pkg_workspace` (`27_workspace.sql`) добавлена процедура траектории `project_goal_trajectory`, пройдены SQL-тесты `101_workspace_tests.sql` и `116_goals_trajectory_tests.sql`; реализованы `IGoalRepository` / `OracleGoalRepository`, `GoalService`, страница `/goals` с формой целей (без скрытой доходности 8%), KPI, явным блоком допущений и угловатым SVG-графиком `GoalTrajectoryChart`. Живой тест `pnpm test:oracle:t06` пройден. |
+| T07 | Oracle ML (прогноз цены и кластеризация) | В работе | Следующий этап: `pkg_ml` на `DBMS_DATA_MINING` (ML-1 5-дневный прогноз + ML-3 k-means кластеризация), админские запуски обучения и экраны ML. |
 | T08 | Администрирование, источники, архив и настройки | Ожидает | Требуются внешние адаптеры (НБРБ/Alpaca/Binance) и веб-разделы. |
 | T09 | Воспроизводимый PDF-отчёт | Ожидает | Требуются процедура снимка в Oracle и генерация PDF. |
 | T10 | Нагрузочное тестирование (>= 100 000 строк) | Ожидает | Требуются генератор объёма, `DBMS_XPLAN` и оптимизация. |
@@ -55,3 +55,12 @@
 - `pnpm test` (`vitest run`) — успешно: 13 тестовых файлов, 38/38 проверок (включая `tax-service` и `oracle-errors`).
 - `pnpm test:oracle:t05` — успешно: `PASS oracle-t05: status2026=COMPLETE, issues=0, due=77.54 BYN`.
 - Живой hot-reload сервер (`pnpm dev`): `/taxes` → `307`.
+
+## Проверенные команды (`T06`)
+
+- Oracle SQL деплой (`27_workspace.sql`) и прогон `101_workspace_tests.sql` + `116_goals_trajectory_tests.sql` в `proxima_v1-oracle-1` — успешно (`PASS`, 0 ошибок компиляции).
+- `pnpm typecheck` (`tsc --noEmit`) — успешно, 0 ошибок.
+- `pnpm lint` (`next lint`) — успешно, 0 предупреждений и ошибок.
+- `pnpm test` (`vitest run`) — успешно: 14 тестовых файлов, 41/41 проверок (включая `goal-service.test.ts`).
+- `pnpm test:oracle:t06` — успешно: `PASS oracle-t06: projected24m=3935.46 USD, points=25`.
+- Живой hot-reload сервер (`pnpm dev`): `/goals` → `307`.

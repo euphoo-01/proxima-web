@@ -14,7 +14,8 @@
     "test:oracle:t03": "tsx src/__tests__/oracle-t03.integration.ts",
     "test:oracle:t04a": "tsx src/__tests__/oracle-t04a.integration.ts",
     "test:oracle:t04b": "tsx src/__tests__/oracle-t04b.integration.ts",
-    "test:oracle:t05": "tsx src/__tests__/oracle-t05.integration.ts"
+    "test:oracle:t05": "tsx src/__tests__/oracle-t05.integration.ts",
+    "test:oracle:t06": "tsx src/__tests__/oracle-t06.integration.ts"
   },
   "dependencies": {
     "@fontsource-variable/golos-text": "^5.3.0",

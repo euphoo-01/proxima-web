@@ -9,6 +9,7 @@ CREATE OR REPLACE PACKAGE pkg_workspace AUTHID DEFINER AS
     p_expected_annual_return NUMBER,p_target_date DATE);
   PROCEDURE archive_goal(p_token VARCHAR2,p_id RAW);
   PROCEDURE project_goal(p_token VARCHAR2,p_id RAW,p_initial_capital NUMBER,p_months NUMBER,p_result OUT SYS_REFCURSOR);
+  PROCEDURE project_goal_trajectory(p_token VARCHAR2,p_id RAW,p_initial_capital NUMBER,p_months NUMBER,p_result OUT SYS_REFCURSOR);
   PROCEDURE list_notifications(p_token VARCHAR2,p_offset NUMBER,p_limit NUMBER,p_result OUT SYS_REFCURSOR);
   PROCEDURE list_notifications(p_token VARCHAR2,p_result OUT SYS_REFCURSOR);
   PROCEDURE add_notification(p_token VARCHAR2,p_id RAW,p_title VARCHAR2,p_message VARCHAR2,
@@ -176,6 +177,58 @@ CREATE OR REPLACE PACKAGE BODY pkg_workspace AS
       annual_value AS expected_annual_return_percent,monthly_value AS effective_monthly_rate,
       projected_value AS projected_amount,target_value AS target_amount,currency_value AS currency,
       CASE WHEN projected_value>=target_value THEN 1 ELSE 0 END AS target_reached FROM dual;
+  END;
+  PROCEDURE project_goal_trajectory(p_token VARCHAR2,p_id RAW,p_initial_capital NUMBER,p_months NUMBER,p_result OUT SYS_REFCURSOR) IS
+    user_value RAW(16); annual_value NUMBER; monthly_value NUMBER; target_value NUMBER;
+    contribution_value NUMBER; projected_value NUMBER; growth_value NUMBER; step_value PLS_INTEGER;
+    numeric_overflow EXCEPTION; PRAGMA EXCEPTION_INIT(numeric_overflow,-1426);
+  BEGIN
+    user_value:=actor(p_token); owned_goal(user_value,p_id);
+    IF p_initial_capital IS NULL OR p_initial_capital<0 OR p_initial_capital>=POWER(10,18)
+      OR p_months IS NULL OR p_months<0 OR p_months>1200 OR p_months<>TRUNC(p_months) THEN
+      RAISE_APPLICATION_ERROR(-20602,'Capital must be nonnegative and months an integer from 0 to 1200');
+    END IF;
+    SELECT expected_annual_return_percent,monthly_contribution,target_amount
+      INTO annual_value,contribution_value,target_value FROM goals WHERE id=p_id;
+    IF annual_value<=-100 OR contribution_value<0 THEN RAISE_APPLICATION_ERROR(-20602,'Invalid stored goal assumptions'); END IF;
+    monthly_value:=POWER(1+annual_value/100,1/12)-1;
+    BEGIN
+      IF p_months=0 THEN projected_value:=p_initial_capital;
+      ELSIF annual_value=0 OR monthly_value=0 THEN projected_value:=p_initial_capital+contribution_value*p_months;
+      ELSE
+        growth_value:=POWER(1+monthly_value,p_months);
+        projected_value:=p_initial_capital*growth_value+contribution_value*(growth_value-1)/monthly_value;
+      END IF;
+    EXCEPTION WHEN VALUE_ERROR OR ZERO_DIVIDE OR numeric_overflow THEN RAISE_APPLICATION_ERROR(-20602,'Projection exceeds supported numeric range');
+    END;
+    step_value:=CASE
+      WHEN p_months<=60 THEN 1
+      WHEN p_months<=240 THEN 3
+      WHEN p_months<=600 THEN 6
+      ELSE 12
+    END;
+    OPEN p_result FOR
+      WITH months_cte AS (
+        SELECT LEVEL-1 AS month_index FROM dual CONNECT BY LEVEL<=p_months+1
+      ),
+      sampled AS (
+        SELECT month_index FROM months_cte
+        WHERE month_index=0 OR MOD(month_index,step_value)=0 OR month_index=p_months
+      ),
+      calc AS (
+        SELECT month_index,
+          p_initial_capital+contribution_value*month_index AS contributed_capital,
+          CASE
+            WHEN month_index=0 THEN p_initial_capital
+            WHEN annual_value=0 OR monthly_value=0 THEN p_initial_capital+contribution_value*month_index
+            ELSE p_initial_capital*POWER(1+monthly_value,month_index)
+              +contribution_value*(POWER(1+monthly_value,month_index)-1)/monthly_value
+          END AS projected_amount
+        FROM sampled
+      )
+      SELECT month_index,contributed_capital,projected_amount,target_value AS target_amount,
+        CASE WHEN projected_amount>=target_value THEN 1 ELSE 0 END AS target_reached
+      FROM calc ORDER BY month_index ASC;
   END;
   PROCEDURE list_notifications(p_token VARCHAR2,p_offset NUMBER,p_limit NUMBER,p_result OUT SYS_REFCURSOR) IS
     user_value RAW(16);
