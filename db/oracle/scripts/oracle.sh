@@ -59,6 +59,7 @@ CREATE OR REPLACE CONTEXT proxima_ctx USING proxima_owner.pkg_auth;
 @/opt/proxima/sql/27_workspace.sql
 @/opt/proxima/sql/28_market.sql
 @/opt/proxima/sql/29_analytics.sql
+@/opt/proxima/sql/31_tax.sql
 @/opt/proxima/sql/39_csv.sql
 @/opt/proxima/sql/41_duplicates.sql
 @/opt/proxima/sql/26_api_grants.sql
@@ -129,6 +130,7 @@ CONNECT proxima_owner/"${ORACLE_OWNER_PASSWORD}"@localhost:1521/FREEPDB1
 @/opt/proxima/sql/27_workspace.sql
 @/opt/proxima/sql/28_market.sql
 @/opt/proxima/sql/29_analytics.sql
+@/opt/proxima/sql/31_tax.sql
 @/opt/proxima/sql/39_csv.sql
 @/opt/proxima/sql/41_duplicates.sql
 @/opt/proxima/sql/30_seed.sql

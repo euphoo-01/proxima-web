@@ -348,6 +348,18 @@ export function mapOracleError(error: unknown): DomainError {
     return new NotFoundError('Инструмент не найден в каталоге.');
   }
 
+  if (num === 20740) {
+    return new ForbiddenError('Расчёт налогов доступен только инвестору или консультанту.');
+  }
+
+  if (num === 20741) {
+    return new ValidationError('Укажите корректный налоговый год, профиль и режим налогообложения.');
+  }
+
+  if (num === 20742) {
+    return new NotFoundError('Портфель недоступен для налогового расчёта или перенесён в архив.');
+  }
+
   if (num === 1) {
     return new ConflictError('Запись с такими ключевыми параметрами уже существует.');
   }

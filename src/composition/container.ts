@@ -8,6 +8,7 @@ import type { IExchangeRateProvider, IMarketDataProvider } from '@/domain/market
 import type { IMarketRepository } from '@/domain/market/market-repository';
 import type { IPortfolioRepository } from '@/domain/portfolios/portfolio-repository';
 import type { ISettingsRepository } from '@/domain/settings/settings-repository';
+import type { ITaxRepository } from '@/domain/tax/tax-repository';
 import type { ITradeRepository } from '@/domain/trades/trade-repository';
 import { AnalyticsService } from '@/application/analytics/analytics-service';
 import { AuthService } from '@/application/auth/auth-service';
@@ -18,6 +19,7 @@ import { DuplicatesService } from '@/application/duplicates/duplicates-service';
 import { MarketService } from '@/application/market/market-service';
 import { PortfolioService } from '@/application/portfolios/portfolio-service';
 import { SettingsService } from '@/application/settings/settings-service';
+import { TaxService } from '@/application/tax/tax-service';
 import { TradeService } from '@/application/trades/trade-service';
 import { AlpacaMarketProvider } from '@/infrastructure/market/alpaca-provider';
 import { BinanceMarketProvider } from '@/infrastructure/market/binance-provider';
@@ -31,6 +33,7 @@ import { OracleDuplicatesRepository } from '@/infrastructure/oracle/oracle-dupli
 import { OracleMarketRepository } from '@/infrastructure/oracle/oracle-market-repository';
 import { OraclePortfolioRepository } from '@/infrastructure/oracle/oracle-portfolio-repository';
 import { OracleSettingsRepository } from '@/infrastructure/oracle/oracle-settings-repository';
+import { OracleTaxRepository } from '@/infrastructure/oracle/oracle-tax-repository';
 import { OracleTradeRepository } from '@/infrastructure/oracle/oracle-trade-repository';
 
 export interface AppContainer {
@@ -44,6 +47,7 @@ export interface AppContainer {
   marketService: MarketService;
   analyticsService: AnalyticsService;
   settingsService: SettingsService;
+  taxService: TaxService;
 }
 
 interface ContainerOverrides {
@@ -59,6 +63,7 @@ interface ContainerOverrides {
   exchangeRateProvider?: IExchangeRateProvider;
   analyticsRepository?: IAnalyticsRepository;
   settingsRepository?: ISettingsRepository;
+  taxRepository?: ITaxRepository;
 }
 
 // единая точка сборки зависимостей: в тестах подменяем репозитории без правки сервисов
@@ -80,6 +85,7 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
     overrides.exchangeRateProvider ?? new NbrbExchangeRateProvider();
   const analyticsRepository = overrides.analyticsRepository ?? new OracleAnalyticsRepository();
   const settingsRepository = overrides.settingsRepository ?? new OracleSettingsRepository();
+  const taxRepository = overrides.taxRepository ?? new OracleTaxRepository();
 
   return {
     authService: new AuthService(authRepository),
@@ -92,6 +98,7 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
     marketService: new MarketService(marketRepository, marketProviders, exchangeRateProvider),
     analyticsService: new AnalyticsService(analyticsRepository),
     settingsService: new SettingsService(settingsRepository),
+    taxService: new TaxService(taxRepository),
   };
 }
 

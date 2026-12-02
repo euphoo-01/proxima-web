@@ -106,4 +106,16 @@ describe('mapOracleError', () => {
       })
     ).toBeInstanceOf(NotFoundError);
   });
+
+  it('корректно переводит ошибки налогового расчёта (ORA-20740..20742)', () => {
+    expect(
+      mapOracleError({ errorNum: 20740, message: 'ORA-20740: Investor required' })
+    ).toBeInstanceOf(ForbiddenError);
+    expect(
+      mapOracleError({ errorNum: 20741, message: 'ORA-20741: Invalid tax year' })
+    ).toBeInstanceOf(ValidationError);
+    expect(
+      mapOracleError({ errorNum: 20742, message: 'ORA-20742: Portfolio unavailable' })
+    ).toBeInstanceOf(NotFoundError);
+  });
 });

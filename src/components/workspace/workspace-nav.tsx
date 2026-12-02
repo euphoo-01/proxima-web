@@ -30,7 +30,7 @@ function getNavigation(role: UserRole): NavItem[] {
     { label: 'Сделки и история', href: '/trades', available: true },
     { label: 'Каталог инструментов', href: '/instruments', available: true },
     { label: 'Импорт / Экспорт CSV', href: '/csv', available: true },
-    { label: 'Налоги РБ', href: '/dashboard#taxes', available: false, sliceTag: 'T05' },
+    { label: 'Налоги РБ', href: '/taxes', available: true },
     { label: 'Финансовые цели', href: '/dashboard#goals', available: false, sliceTag: 'T06' },
     { label: 'ML-аналитика', href: '/dashboard#ml', available: false, sliceTag: 'T07' },
     { label: 'Отчёты PDF', href: '/dashboard#pdf', available: false, sliceTag: 'T09' },

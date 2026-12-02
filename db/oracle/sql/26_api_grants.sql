@@ -7,3 +7,4 @@ GRANT EXECUTE ON proxima_owner.pkg_csv TO proxima_api_role;
 GRANT EXECUTE ON proxima_owner.pkg_duplicates TO proxima_api_role;
 GRANT EXECUTE ON proxima_owner.pkg_market TO proxima_api_role;
 GRANT EXECUTE ON proxima_owner.pkg_analytics TO proxima_api_role;
+GRANT EXECUTE ON proxima_owner.pkg_tax TO proxima_api_role;

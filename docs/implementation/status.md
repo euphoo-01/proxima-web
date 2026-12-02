@@ -12,8 +12,8 @@
 | T02 | Портфели, активы, деньги, FX и сделки (FIFO) | Выполнено | Реализованы интерфейсы и Oracle-реализации (`IPortfolioRepository`, `ICashRepository`, `ITradeRepository`), маппинг ошибок шагов истории `ORA-20108`/`20109`, переключатель портфеля, `/portfolios`, `/cash` (пополнение/вывод, FX, оценка `snapshot_as_of` с `issues`), `/trades` (FIFO, правка/удаление истории) и обновлённый `/dashboard`. Живой тест `pnpm test:oracle:t02` пройден. |
 | T03 | CSV-импорт, дубликаты и CSV-экспорт | Выполнено | Реализованы интерфейсы `ICsvRepository` / `IDuplicatesRepository`, Oracle-репозитории поверх `pkg_csv` и `pkg_duplicates`, Route Handler `/api/csv/export` (UTF-8 без BOM), страница `/csv` с тремя вкладками (импорт с сохранением BOM при загрузке, построчная правка RFC-4180 и симуляция истории; ручной разбор пересекающихся групп дубликатов с предпросмотром под `SAVEPOINT`; экспорт за период со счётчиком пропущенных FX-ног). Живой тест `pnpm test:oracle:t03` пройден. |
 | T04 | Риск портфеля, VWAP, каталог API и Дашборд | Выполнено | **T04a + T04b выполнены**: динамический каталог API (`Stock`/`ETF`/`Cryptocurrency`, Alpaca/Binance/НБРБ), `/instruments`, карточка `/instruments/[instrumentId]` с OHLCV-графиком и `instrument_vwap`/`instrument_risk`; расширен Oracle `pkg_analytics` (волатильность, Шарп с сохранённой Rf, MDD, смешанный календарь `252`/`365`, рыночный VWAP); обновлён `/dashboard` с интерактивными графиками, настройкой безрисковой ставки и честным блоком `issues`. |
-| T05 | Налоги РБ с контролем неполноты | В работе | Следующий этап: новый PL/SQL-пакет `pkg_tax` (налоги РБ в BYN по курсам НБРБ + аудит неполноты) и экран `/taxes`. |
-| T06 | Финансовые цели и сценарный прогноз | Ожидает | Требуются аудит `pkg_workspace` и UI целей. |
+| T05 | Налоги РБ с контролем неполноты | Выполнено | Новый PL/SQL-пакет `pkg_tax` (`31_tax.sql`, SQL-тесты `115_tax_tests.sql`), интерфейс `ITaxRepository` / `OracleTaxRepository`, `TaxService`, страница `/taxes` с выбором года/профиля/крипто-режима (ПВТ vs 13%), компактным статусом «Расчёт неполный (N)», раскрываемым списком «Что исправить» и кнопкой дозагрузки курсов НБРБ. Живой тест `pnpm test:oracle:t05` пройден. |
+| T06 | Финансовые цели и сценарный прогноз | В работе | Следующий этап: аудит/тестирование процедур целей в `pkg_workspace` и страница `/goals` со сценарной траекторией. |
 | T07 | Oracle ML (прогноз цены и кластеризация) | Ожидает | Требуются `pkg_ml` на `DBMS_DATA_MINING` и экраны ML. |
 | T08 | Администрирование, источники, архив и настройки | Ожидает | Требуются внешние адаптеры (НБРБ/Alpaca/Binance) и веб-разделы. |
 | T09 | Воспроизводимый PDF-отчёт | Ожидает | Требуются процедура снимка в Oracle и генерация PDF. |
@@ -46,3 +46,12 @@
 - `pnpm test` (`vitest run`) — успешно: 12 тестовых файлов, 35/35 проверок (включая `analytics-service` и `settings-service`).
 - `pnpm test:oracle:t04b` — успешно: `PASS oracle-t04b: series=5, recent_vwap_status=COMPLETE`.
 - Живой hot-reload сервер (`pnpm dev`): `/dashboard` → `307`, `/instruments/00000000000000000000000000000001` → `307`.
+
+## Проверенные команды (`T05`)
+
+- Oracle SQL деплой (`31_tax.sql` + `26_api_grants.sql`) и прогон `115_tax_tests.sql` в `proxima_v1-oracle-1` — успешно (все 6 проверок `PASS`, 0 ошибок компиляции).
+- `pnpm typecheck` (`tsc --noEmit`) — успешно, 0 ошибок.
+- `pnpm lint` (`next lint`) — успешно, 0 предупреждений и ошибок.
+- `pnpm test` (`vitest run`) — успешно: 13 тестовых файлов, 38/38 проверок (включая `tax-service` и `oracle-errors`).
+- `pnpm test:oracle:t05` — успешно: `PASS oracle-t05: status2026=COMPLETE, issues=0, due=77.54 BYN`.
+- Живой hot-reload сервер (`pnpm dev`): `/taxes` → `307`.
